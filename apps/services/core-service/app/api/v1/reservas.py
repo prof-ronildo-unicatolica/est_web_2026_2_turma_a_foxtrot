@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 from uuid import UUID
-
+from app.services.reserva_service import calcular_total_reserva
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
