@@ -55,8 +55,8 @@ export default function AuthForm() {
 
       // Redireciona automaticamente para a página inicial
       navigate('/', { replace: true })
-    } catch (erro) {
-      console.error('Erro no login:', erro)
+    } catch (error) {
+      console.error('Erro no login:', error)
       setMensagem('Não foi possível conectar ao servidor.')
     } finally {
       setCarregando(false)
@@ -108,8 +108,8 @@ export default function AuthForm() {
       setSenha('')
       setConfirmarSenha('')
       setModo('login')
-    } catch (erro) {
-      console.error('Erro no cadastro:', erro)
+    } catch (error) {
+      console.error('Erro no cadastro:', error)
       setMensagem('Não foi possível conectar ao servidor.')
     } finally {
       setCarregando(false)

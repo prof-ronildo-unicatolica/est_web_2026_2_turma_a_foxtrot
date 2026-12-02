@@ -59,7 +59,7 @@ async def process_message(message: aio_pika.IncomingMessage):
                 reserva_id or "nao informada",
             )
 
-        except (json.JSONDecodeError, ValueError) as exc:
+        except ValueError as exc:
             logger.warning(
                 "Mensagem de auditoria invalida: %s",
                 exc,
