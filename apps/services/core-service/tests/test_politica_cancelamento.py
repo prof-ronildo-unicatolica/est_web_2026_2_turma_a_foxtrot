@@ -86,6 +86,7 @@ def test_valores_negativos_sao_invalidos():
             valor_diaria=Decimal("200.00"),
         )
 
+
 def test_tipo_tarifa_invalido_nao_calcula_multa():
     with pytest.raises(ValueError, match="Tipo de tarifa inválido"):
         calcular_multa_cancelamento(

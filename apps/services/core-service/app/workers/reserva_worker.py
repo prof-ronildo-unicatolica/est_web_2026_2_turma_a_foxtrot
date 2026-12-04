@@ -177,7 +177,7 @@ async def processar_mensagem(message: aio_pika.IncomingMessage):
                 resultado["status"],
             )
 
-        except (ValueError, TypeError, json.JSONDecodeError) as exc:
+        except (ValueError, TypeError) as exc:
             # Mensagem invalida: registra o erro e nao a reenvia.
             logger.warning("Solicitacao invalida: %s", exc)
 
