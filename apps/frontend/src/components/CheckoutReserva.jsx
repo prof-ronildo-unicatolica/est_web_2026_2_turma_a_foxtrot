@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { criarReserva, buscarReservaPorId } from '../services/reservas';
+import { datasReservaValidas } from '../utils/validarDatasReserva';
 
 export default function CheckoutReserva({ quartoId, token }) {
   const [dataCheckin, setDataCheckin] = useState('');
   const [dataCheckout, setDataCheckout] = useState('');
   const [adultos, setAdultos] = useState(1);
   const [tarifa, setTarifa] = useState('flexivel');
-  
+
   const [status, setStatus] = useState('idle');
   const [mensagemErro, setMensagemErro] = useState('');
   const [reservaId, setReservaId] = useState(null);
@@ -41,11 +42,23 @@ export default function CheckoutReserva({ quartoId, token }) {
     return () => clearInterval(intervalId); // Limpa o intervalo ao desmontar o componente
   }, [reservaId, status, token]);
 
+
   const handleSubmeter = async (e) => {
     e.preventDefault();
+
+    // Valida as datas antes de enviar a reserva
+    if (!datasReservaValidas(dataCheckin, dataCheckout)) {
+      setMensagemErro(
+        'A data de check-out deve ser posterior à data de check-in.'
+      );
+      setStatus('error');
+      return;
+    }
+
     setStatus('loading');
     setMensagemErro('');
     setReservaId(null);
+
 
     const payload = {
       quarto_id: quartoId,
@@ -72,9 +85,13 @@ export default function CheckoutReserva({ quartoId, token }) {
   return (
     <div className="checkout-container" style={{ padding: '20px', border: '1px solid #ccc', borderRadius: '8px', maxWidth: '500px', margin: '0 auto' }}>
       <h2>Finalizar Reserva</h2>
-      
-      {status === 'error' && <p style={{ color: 'red', fontWeight: 'bold' }}>{mensagemErro}</p>}
-      
+
+      {status === 'error' && (
+      <p role="alert" style={{ color: 'red', fontWeight: 'bold' }}>
+        {mensagemErro}
+      </p>
+      )}
+
       {status === 'success' && (
         <div style={{ padding: '15px', backgroundColor: statusFinal === 'Cancelada' ? '#f8d7da' : '#d4edda', color: statusFinal === 'Cancelada' ? '#721c24' : '#155724', borderRadius: '5px' }}>
           <h3>Processo Concluído!</h3>
@@ -85,23 +102,23 @@ export default function CheckoutReserva({ quartoId, token }) {
       {status !== 'success' && (
         <form onSubmit={handleSubmeter} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
           <div>
-            <label style={{ display: 'block', marginBottom: '5px' }}>Data de Check-in:</label>
-            <input type="date" required value={dataCheckin} onChange={(e) => setDataCheckin(e.target.value)} style={{ width: '100%', padding: '8px' }} />
+            <label htmlFor="checkout-checkin" style={{ display: 'block', marginBottom: '5px' }}>Data de Check-in:</label>
+            <input id="checkout-checkin" type="date" required value={dataCheckin} onChange={(e) => setDataCheckin(e.target.value)} style={{ width: '100%', padding: '8px' }} />
           </div>
 
           <div>
-            <label style={{ display: 'block', marginBottom: '5px' }}>Data de Check-out:</label>
-            <input type="date" required value={dataCheckout} onChange={(e) => setDataCheckout(e.target.value)} style={{ width: '100%', padding: '8px' }} />
+            <label htmlFor="checkout-checkout" style={{ display: 'block', marginBottom: '5px' }}>Data de Check-out:</label>
+            <input id="checkout-checkout" type="date" required value={dataCheckout} onChange={(e) => setDataCheckout(e.target.value)} style={{ width: '100%', padding: '8px' }} />
           </div>
 
           <div>
-            <label style={{ display: 'block', marginBottom: '5px' }}>Quantidade de Adultos:</label>
-            <input type="number" min="1" required value={adultos} onChange={(e) => setAdultos(e.target.value)} style={{ width: '100%', padding: '8px' }} />
+            <label htmlFor="checkout-adultos" style={{ display: 'block', marginBottom: '5px' }}>Quantidade de Adultos:</label>
+            <input id="checkout-adultos" type="number" min="1" required value={adultos} onChange={(e) => setAdultos(e.target.value)} style={{ width: '100%', padding: '8px' }} />
           </div>
 
           <div>
-            <label style={{ display: 'block', marginBottom: '5px' }}>Tipo de Tarifa:</label>
-            <select value={tarifa} onChange={(e) => setTarifa(e.target.value)} style={{ width: '100%', padding: '8px' }}>
+            <label htmlFor="checkout-tarifa" style={{ display: 'block', marginBottom: '5px' }}>Tipo de Tarifa:</label>
+            <select id="checkout-tarifa" value={tarifa} onChange={(e) => setTarifa(e.target.value)} style={{ width: '100%', padding: '8px' }}>
               <option value="flexivel">Flexível</option>
               <option value="nao_reembolsavel">Não Reembolsável</option>
             </select>
