@@ -60,7 +60,6 @@ function HomePage() {
 
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
-  const [loading, setLoading] = useState(true)
   const [cidades, setCidades] = useState([])
   const [loadingCidades, setLoadingCidades] = useState(true)
   const [erroCidades, setErroCidades] = useState(null)
@@ -84,7 +83,6 @@ function HomePage() {
   useEffect(() => {
     async function carregarDados() {
       try {
-        setLoading(true)
         setError(null)
         const json = await buscarSobre()
         setData(json)
@@ -94,8 +92,6 @@ function HomePage() {
           err
         )
         setError(err.message)
-      } finally {
-        setLoading(false)
       }
     }
     carregarDados()

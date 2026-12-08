@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { criarReserva, buscarReservaPorId } from '../services/reservas';
 import { datasReservaValidas } from '../utils/validarDatasReserva';
 
@@ -7,7 +7,8 @@ export default function CheckoutReserva({ quartoId, token }) {
   const [dataCheckout, setDataCheckout] = useState('');
   const [adultos, setAdultos] = useState(1);
   const [tarifa, setTarifa] = useState('flexivel');
-
+  const [earlyCheckin, setEarlyCheckin] = useState(false);
+  const [lateCheckout, setLateCheckout] = useState(false);
   const [status, setStatus] = useState('idle');
   const [mensagemErro, setMensagemErro] = useState('');
   const [reservaId, setReservaId] = useState(null);
@@ -66,8 +67,8 @@ export default function CheckoutReserva({ quartoId, token }) {
       data_checkout: dataCheckout,
       quantidade_adultos: parseInt(adultos, 10),
       idades_criancas: [],
-      early_checkin: false,
-      late_checkout: false,
+      early_checkin: earlyCheckin,
+      late_checkout: lateCheckout,
       necessita_berco: false,
       tarifa_tipo: tarifa,
       servicos_adicionais_ids: []
@@ -122,6 +123,28 @@ export default function CheckoutReserva({ quartoId, token }) {
               <option value="flexivel">Flexível</option>
               <option value="nao_reembolsavel">Não Reembolsável</option>
             </select>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <label htmlFor="early-checkin">
+              <input
+                id="early-checkin"
+                type="checkbox"
+                checked={earlyCheckin}
+                onChange={(e) => setEarlyCheckin(e.target.checked)}
+              />
+              {' '}Early Check-in (entrada antecipada)
+            </label>
+
+            <label htmlFor="late-checkout">
+              <input
+                id="late-checkout"
+                type="checkbox"
+                checked={lateCheckout}
+                onChange={(e) => setLateCheckout(e.target.checked)}
+              />
+              {' '}Late Checkout (saída tardia)
+            </label>
           </div>
 
           <button type="submit" disabled={status === 'loading'} style={{ padding: '10px', backgroundColor: '#0056b3', color: 'white', border: 'none', borderRadius: '4px', cursor: status === 'loading' ? 'not-allowed' : 'pointer' }}>

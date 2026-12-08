@@ -108,6 +108,8 @@ test('envia criação de reserva com dados corretos', async (t) => {
     data_checkin: '2026-12-20',
     data_checkout: '2026-12-22',
     quantidade_adultos: 2,
+    early_checkin: true,
+    late_checkout: true,
   }
 
   const resultado = await criarReserva(payload, 'token-teste')
