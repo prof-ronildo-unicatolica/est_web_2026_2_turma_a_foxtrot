@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { criarReserva, buscarReservaPorId } from '../services/reservas';
 import { datasReservaValidas } from '../utils/validarDatasReserva';
+import { formatarDataVoucher, formatarValorVoucher } from '../utils/formatarVoucher';
+
 
 export default function CheckoutReserva({ quartoId, token }) {
   const [dataCheckin, setDataCheckin] = useState('');
@@ -13,6 +15,7 @@ export default function CheckoutReserva({ quartoId, token }) {
   const [mensagemErro, setMensagemErro] = useState('');
   const [reservaId, setReservaId] = useState(null);
   const [statusFinal, setStatusFinal] = useState('');
+  const [reservaConfirmada, setReservaConfirmada] = useState(null);
 
   // Lógica de Polling: Consulta o backend a cada 2 segundos
   useEffect(() => {
@@ -25,6 +28,7 @@ export default function CheckoutReserva({ quartoId, token }) {
 
         if (dadosReserva.status !== 'Pendente') {
           setStatusFinal(dadosReserva.status);
+          setReservaConfirmada(dadosReserva);
           setStatus('success');
           clearInterval(intervalId);
         }
@@ -96,6 +100,34 @@ export default function CheckoutReserva({ quartoId, token }) {
       {status === 'success' && (
         <div style={{ padding: '15px', backgroundColor: statusFinal === 'Cancelada' ? '#f8d7da' : '#d4edda', color: statusFinal === 'Cancelada' ? '#721c24' : '#155724', borderRadius: '5px' }}>
           <h3>Processo Concluído!</h3>
+
+
+          {statusFinal === 'Confirmada' && reservaConfirmada && (
+            <>
+              <p>
+                <strong>Número da reserva:</strong> {reservaConfirmada.id}
+              </p>
+              <p>
+                <strong>Check-in:</strong>{' '}
+                {formatarDataVoucher(reservaConfirmada.data_checkin)}
+              </p>
+              <p>
+                <strong>Check-out:</strong>{' '}
+                {formatarDataVoucher(reservaConfirmada.data_checkout)}
+
+              </p>
+
+              <p>
+                <strong>Valor total:</strong>{' '}
+                {formatarValorVoucher(reservaConfirmada.valor_total)}
+
+              </p>
+
+            </>
+
+          )}
+
+
           <p>O estado final da sua reserva é: <strong>{statusFinal}</strong></p>
         </div>
       )}
