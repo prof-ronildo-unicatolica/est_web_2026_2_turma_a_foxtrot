@@ -80,3 +80,47 @@ def client(db_session):
         yield c
 
     app.dependency_overrides.clear()
+
+# --- Fixtures compartilhadas pelos testes de API ---------------------------------
+
+
+def _headers_de(db_session, email: str, is_admin: bool) -> dict:
+    """Cria um usuario direto no banco e devolve o header com o JWT dele."""
+    from app.core.security import create_access_token
+
+    usuario = Usuario(
+        nome="Usuario de Teste",
+        email=email,
+        senha_hash="hash-nao-usado-no-teste",
+        is_admin=is_admin,
+    )
+    db_session.add(usuario)
+    db_session.commit()
+    db_session.refresh(usuario)
+
+    token = create_access_token(str(usuario.id))
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def admin_headers(db_session):
+    return _headers_de(db_session, "admin@teste.com", is_admin=True)
+
+
+@pytest.fixture
+def cliente_headers(db_session):
+    return _headers_de(db_session, "cliente@teste.com", is_admin=False)
+
+
+@pytest.fixture
+def mongo_mock(client):
+    """Troca o MongoDB por um mock: as rotas sincronizam o catalogo sem rede."""
+    from unittest.mock import AsyncMock, MagicMock
+
+    mongo = MagicMock()
+    colecao = mongo["catalogo_hoteis"]
+    colecao.replace_one = AsyncMock()
+    colecao.find.return_value.to_list = AsyncMock(return_value=[])
+
+    client.app.state.mongo_db = mongo
+    return mongo
