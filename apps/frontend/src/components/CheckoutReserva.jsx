@@ -54,8 +54,8 @@ export default function CheckoutReserva({ quartoId, token }) {
     // Valida as datas antes de enviar a reserva
     if (!datasReservaValidas(dataCheckin, dataCheckout)) {
       setMensagemErro(
-        'A data de check-out deve ser posterior à data de check-in.'
-      );
+      'Informe datas válidas. O check-in não pode estar no passado e o check-out deve ser posterior ao check-in.'
+    );
       setStatus('error');
       return;
     }
